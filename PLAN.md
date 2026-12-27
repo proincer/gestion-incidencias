@@ -315,6 +315,7 @@ Códigos de error estandarizados:
 
 > **Notas:**
 > - Cualquier clave foránea enviada en el cuerpo que no exista devuelve siempre `400` (`VALIDACION`); un recurso principal `:id` inexistente en la ruta devuelve `404` (`NO_ENCONTRADO`).
+> - En `PATCH`, el orden de comprobación en todas las entidades es: 1) formato del `:id` (`400 VALIDACION`), 2) existencia del recurso (`404 NO_ENCONTRADO`) y 3) validación del cuerpo y de las claves foráneas juntos (`400 VALIDACION` con **todos** los fallos en `detalles`).
 > - `express.json({ strict: false })` permite que los primitivos JSON (`"texto"`, `123`, `true`, `false`) y `null` lleguen al validador y respondan `400 VALIDACION`, reservando `JSON_INVALIDO` solo para JSON sintácticamente inválido. Los validadores deben soportar un `body` igual a `null`.
 
 ### Usuarios

@@ -56,7 +56,8 @@ Códigos estándar: `VALIDACION` (`400`), `JSON_INVALIDO` (`400`), `NO_ENCONTRAD
 - Normaliza identificadores únicos antes de persistir (por ejemplo, correos en minúsculas y códigos/números de serie en mayúsculas) y combínalos con `COLLATE NOCASE` en SQLite.
 - Rechaza con `400 VALIDACION` cualquier campo gestionado exclusivamente por el servidor (fechas de creación/cierre, IDs autogenerados o estado inicial cuando sea fijo).
 - Rechaza con `400 VALIDACION` un `PATCH` sin ningún campo actualizable.
-- Verifica la existencia de cualquier clave foránea recibida en el cuerpo; si no existe, responde siempre `400 VALIDACION`.
+- Verifica la existencia de cualquier clave foránea recibida en el cuerpo acumulándola junto con el resto de errores de validación en `detalles`; si alguna no existe, responde siempre `400 VALIDACION` con todos los fallos.
+- En `PATCH`, aplica siempre este orden: 1) formato del `:id` (`400 VALIDACION`), 2) existencia del recurso (`404 NO_ENCONTRADO`) y 3) validación del cuerpo y claves foráneas juntos (`400 VALIDACION` con todos los fallos).
 - En subrecursos, valida primero que el recurso padre de la ruta `:id` exista; si no existe, responde `404 NO_ENCONTRADO`.
 - Genera todas las fechas en el servidor en formato ISO-8601 UTC (`new Date().toISOString()`).
 

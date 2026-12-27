@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { ApiError } from '../errors/apiError.js';
 import { validateId } from '../middlewares/validateId.js';
-import { construirSetUpdate } from '../validators/common.js';
+import { construirSetUpdate, finalizarValidacion } from '../validators/common.js';
 import {
   CAMPOS_USUARIO,
   validarActualizacionUsuario,
@@ -36,7 +36,9 @@ export function createUsuariosRouter(db) {
 
   router.post('/', (req, res, next) => {
     try {
-      const datos = validarCreacionUsuario(req.body);
+      const { datos, detalles } = validarCreacionUsuario(req.body);
+      finalizarValidacion(detalles, datos);
+
       const { lastInsertRowid } = db
         .prepare('INSERT INTO usuarios (nombre, email, departamento) VALUES (?, ?, ?)')
         .run(datos.nombre, datos.email, datos.departamento);
@@ -51,13 +53,15 @@ export function createUsuariosRouter(db) {
 
   router.patch('/:id', validateId, (req, res, next) => {
     try {
-      const datos = validarActualizacionUsuario(req.body);
       const existente = db
         .prepare('SELECT id FROM usuarios WHERE id = ?')
         .get(req.params.id);
       if (!existente) {
         throw new ApiError(404, 'NO_ENCONTRADO', 'Usuario no encontrado.');
       }
+
+      const { datos, detalles } = validarActualizacionUsuario(req.body);
+      finalizarValidacion(detalles, datos);
 
       const { asignaciones, valores } = construirSetUpdate(datos, CAMPOS_USUARIO);
       db.prepare(`UPDATE usuarios SET ${asignaciones.join(', ')} WHERE id = ?`).run(

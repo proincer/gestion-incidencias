@@ -1,5 +1,4 @@
 import {
-  finalizarValidacion,
   validarIdCuerpo,
   validarTextoObligatorio,
   verificarCuerpoObjeto,
@@ -16,7 +15,7 @@ export const CAMPOS_EQUIPO = Object.freeze([
 export function validarCreacionEquipo(body) {
   const detalles = [];
   if (!verificarCuerpoObjeto(body, CAMPOS_EQUIPO, detalles)) {
-    return finalizarValidacion(detalles);
+    return { datos: null, detalles };
   }
 
   const datos = {
@@ -30,13 +29,13 @@ export function validarCreacionEquipo(body) {
     }),
   };
 
-  return finalizarValidacion(detalles, datos);
+  return { datos, detalles };
 }
 
 export function validarActualizacionEquipo(body) {
   const detalles = [];
   if (!verificarCuerpoObjeto(body, CAMPOS_EQUIPO, detalles)) {
-    return finalizarValidacion(detalles);
+    return { datos: null, detalles };
   }
 
   verificarCuerpoPatchNoVacio(body, detalles);
@@ -59,5 +58,5 @@ export function validarActualizacionEquipo(body) {
     });
   }
 
-  return finalizarValidacion(detalles, datos);
+  return { datos, detalles };
 }

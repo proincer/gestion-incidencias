@@ -1,6 +1,7 @@
 import { ApiError } from '../errors/apiError.js';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+const TABLAS_REFERENCIABLES = new Set(['usuarios', 'equipos', 'incidencias']);
 
 export function esObjetoPlano(valor) {
   if (valor === null || typeof valor !== 'object' || Array.isArray(valor)) {
@@ -105,6 +106,28 @@ export function validarIdCuerpo(valor, campo, detalles, { opcional = false } = {
   }
 
   return valor;
+}
+
+/**
+ * Comprueba que las claves foráneas ya validadas como enteros positivos existan en BD.
+ * Acumula todos los fallos encontrados en el array `detalles`.
+ */
+export function verificarReferenciasExisten(db, referencias, detalles) {
+  for (const { tabla, id, campo, mensaje } of referencias) {
+    if (id === undefined || id === null) {
+      continue;
+    }
+    if (!TABLAS_REFERENCIABLES.has(tabla)) {
+      throw new Error(`Tabla no permitida en verificación de clave foránea: ${tabla}`);
+    }
+    const existe = db.prepare(`SELECT id FROM ${tabla} WHERE id = ?`).get(id);
+    if (!existe) {
+      detalles.push({
+        campo,
+        mensaje: mensaje ?? `La referencia indicada en "${campo}" no existe.`,
+      });
+    }
+  }
 }
 
 export function finalizarValidacion(detalles, resultado) {

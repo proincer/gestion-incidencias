@@ -1,27 +1,16 @@
 import { Router } from 'express';
 import { ApiError } from '../errors/apiError.js';
 import { validateId } from '../middlewares/validateId.js';
-import { construirSetUpdate } from '../validators/common.js';
+import {
+  construirSetUpdate,
+  finalizarValidacion,
+  verificarReferenciasExisten,
+} from '../validators/common.js';
 import {
   CAMPOS_EQUIPO,
   validarActualizacionEquipo,
   validarCreacionEquipo,
 } from '../validators/equipos.validator.js';
-
-function verificarUsuarioExiste(db, usuarioId) {
-  if (usuarioId === null) {
-    return;
-  }
-  const usuario = db.prepare('SELECT id FROM usuarios WHERE id = ?').get(usuarioId);
-  if (!usuario) {
-    throw new ApiError(400, 'VALIDACION', 'Error de validación en los datos enviados.', [
-      {
-        campo: 'usuario_id',
-        mensaje: 'El usuario indicado no existe.',
-      },
-    ]);
-  }
-}
 
 export function createEquiposRouter(db) {
   const router = Router();
@@ -51,8 +40,22 @@ export function createEquiposRouter(db) {
 
   router.post('/', (req, res, next) => {
     try {
-      const datos = validarCreacionEquipo(req.body);
-      verificarUsuarioExiste(db, datos.usuario_id);
+      const { datos, detalles } = validarCreacionEquipo(req.body);
+      if (datos !== null) {
+        verificarReferenciasExisten(
+          db,
+          [
+            {
+              tabla: 'usuarios',
+              id: datos.usuario_id,
+              campo: 'usuario_id',
+              mensaje: 'El usuario indicado no existe.',
+            },
+          ],
+          detalles
+        );
+      }
+      finalizarValidacion(detalles, datos);
 
       const { lastInsertRowid } = db
         .prepare(
@@ -70,7 +73,6 @@ export function createEquiposRouter(db) {
 
   router.patch('/:id', validateId, (req, res, next) => {
     try {
-      const datos = validarActualizacionEquipo(req.body);
       const existente = db
         .prepare('SELECT id FROM equipos WHERE id = ?')
         .get(req.params.id);
@@ -78,9 +80,22 @@ export function createEquiposRouter(db) {
         throw new ApiError(404, 'NO_ENCONTRADO', 'Equipo no encontrado.');
       }
 
-      if (Object.hasOwn(datos, 'usuario_id')) {
-        verificarUsuarioExiste(db, datos.usuario_id);
+      const { datos, detalles } = validarActualizacionEquipo(req.body);
+      if (datos !== null && Object.hasOwn(datos, 'usuario_id')) {
+        verificarReferenciasExisten(
+          db,
+          [
+            {
+              tabla: 'usuarios',
+              id: datos.usuario_id,
+              campo: 'usuario_id',
+              mensaje: 'El usuario indicado no existe.',
+            },
+          ],
+          detalles
+        );
       }
+      finalizarValidacion(detalles, datos);
 
       const { asignaciones, valores } = construirSetUpdate(datos, CAMPOS_EQUIPO);
       db.prepare(`UPDATE equipos SET ${asignaciones.join(', ')} WHERE id = ?`).run(

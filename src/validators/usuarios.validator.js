@@ -1,5 +1,4 @@
 import {
-  finalizarValidacion,
   validarEmail,
   validarTextoObligatorio,
   verificarCuerpoObjeto,
@@ -11,7 +10,7 @@ export const CAMPOS_USUARIO = Object.freeze(['nombre', 'email', 'departamento'])
 export function validarCreacionUsuario(body) {
   const detalles = [];
   if (!verificarCuerpoObjeto(body, CAMPOS_USUARIO, detalles)) {
-    return finalizarValidacion(detalles);
+    return { datos: null, detalles };
   }
 
   const datos = {
@@ -20,13 +19,13 @@ export function validarCreacionUsuario(body) {
     departamento: validarTextoObligatorio(body.departamento, 'departamento', detalles),
   };
 
-  return finalizarValidacion(detalles, datos);
+  return { datos, detalles };
 }
 
 export function validarActualizacionUsuario(body) {
   const detalles = [];
   if (!verificarCuerpoObjeto(body, CAMPOS_USUARIO, detalles)) {
-    return finalizarValidacion(detalles);
+    return { datos: null, detalles };
   }
 
   verificarCuerpoPatchNoVacio(body, detalles);
@@ -42,5 +41,5 @@ export function validarActualizacionUsuario(body) {
     datos.departamento = validarTextoObligatorio(body.departamento, 'departamento', detalles);
   }
 
-  return finalizarValidacion(detalles, datos);
+  return { datos, detalles };
 }
