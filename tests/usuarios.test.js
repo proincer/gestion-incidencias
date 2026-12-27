@@ -145,6 +145,22 @@ describe('API /api/usuarios', () => {
       assert.equal(total.count, 0);
     });
 
+    for (const emailInvalido of ['a@b..es', 'a@b.es.', 'a@.b.es']) {
+      it(`devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (${emailInvalido})`, async () => {
+        const res = await request(ctx.app).post('/api/usuarios').send({
+          nombre: 'Usuario Email',
+          email: emailInvalido,
+          departamento: 'IT',
+        });
+
+        assert.equal(res.status, 400);
+        assertValidationError(res.body, ['email']);
+
+        const total = ctx.db.prepare('SELECT COUNT(*) AS count FROM usuarios').get();
+        assert.equal(total.count, 0);
+      });
+    }
+
     it('rechaza tipos incorrectos en los campos de texto devolviendo todos los errores', async () => {
       const res = await request(ctx.app).post('/api/usuarios').send({
         nombre: 123,
@@ -340,6 +356,28 @@ describe('API /api/usuarios', () => {
         .get(usuario.id);
       assert.deepEqual(enBd, usuario);
     });
+
+    for (const emailInvalido of ['a@b..es', 'a@b.es.', 'a@.b.es']) {
+      it(`devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (${emailInvalido})`, async () => {
+        const usuario = insertUsuario(ctx.db, {
+          nombre: 'Lucía Vega',
+          email: 'lucia@empresa.es',
+          departamento: 'Sistemas',
+        });
+
+        const res = await request(ctx.app)
+          .patch(`/api/usuarios/${usuario.id}`)
+          .send({ email: emailInvalido });
+
+        assert.equal(res.status, 400);
+        assertValidationError(res.body, ['email']);
+
+        const enBd = ctx.db
+          .prepare('SELECT * FROM usuarios WHERE id = ?')
+          .get(usuario.id);
+        assert.deepEqual(enBd, usuario);
+      });
+    }
 
     it('devuelve 400 VALIDACION cuando un campo obligatorio solo contiene espacios', async () => {
       const usuario = insertUsuario(ctx.db, {

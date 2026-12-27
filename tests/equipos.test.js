@@ -206,6 +206,22 @@ describe('API /api/equipos', () => {
       assert.equal(total.count, 0);
     });
 
+    it('devuelve todos los fallos en POST cuando coinciden nombre vacío y usuario_id inexistente', async () => {
+      const res = await request(ctx.app).post('/api/equipos').send({
+        nombre: '',
+        tipo: 'Portátil',
+        numero_serie: 'SN-COMB-01',
+        usuario_id: 9999,
+      });
+
+      assert.equal(res.status, 400);
+      assertValidationError(res.body, ['nombre', 'usuario_id']);
+      assert.equal(res.body.error.detalles.length, 2);
+
+      const total = ctx.db.prepare('SELECT COUNT(*) AS count FROM equipos').get();
+      assert.equal(total.count, 0);
+    });
+
     it('rechaza campos desconocidos incluido id y devuelve todos los errores', async () => {
       const res = await request(ctx.app).post('/api/equipos').send({
         id: 50,
@@ -471,6 +487,31 @@ describe('API /api/equipos', () => {
 
       assert.equal(res.status, 400);
       assertValidationError(res.body, ['usuario_id']);
+
+      const enBd = ctx.db
+        .prepare('SELECT * FROM equipos WHERE id = ?')
+        .get(equipo.id);
+      assert.deepEqual(enBd, equipo);
+    });
+
+    it('devuelve todos los fallos en PATCH cuando coinciden nombre vacío y usuario_id inexistente', async () => {
+      const equipo = insertEquipo(ctx.db, {
+        nombre: 'Equipo Combinado',
+        tipo: 'Sobremesa',
+        numero_serie: 'SN-COMB-02',
+        usuario_id: null,
+      });
+
+      const res = await request(ctx.app)
+        .patch(`/api/equipos/${equipo.id}`)
+        .send({
+          nombre: '   ',
+          usuario_id: 9999,
+        });
+
+      assert.equal(res.status, 400);
+      assertValidationError(res.body, ['nombre', 'usuario_id']);
+      assert.equal(res.body.error.detalles.length, 2);
 
       const enBd = ctx.db
         .prepare('SELECT * FROM equipos WHERE id = ?')
