@@ -309,7 +309,7 @@ Códigos de error estandarizados:
 
 | HTTP | `codigo` | Cuándo se devuelve |
 | --- | --- | --- |
-| `400` | `VALIDACION` | Campos obligatorios ausentes, tipos incorrectos, valores fuera de catálogo, `:id` inválido, IDs del cuerpo que no sean números enteros positivos (no se admite texto como `"1"`), filtros inválidos (incluidos parámetros desconocidos, vacíos o repetidos), `PATCH` vacío, cuerpo ausente, cuerpo que no es un objeto JSON plano (incluidos arrays, primitivos JSON y `null`), campos desconocidos (incluido `id`), clave foránea referenciada inexistente en el cuerpo o intento de enviar campos gestionados por el servidor o inmutables (`fecha_creacion`, `fecha_resolucion`, `fecha`, `estado` en `POST /api/incidencias`, o `usuario_id` en `PATCH /api/incidencias/:id`). En estos errores, `detalles` es siempre una lista de objetos `{ "campo", "mensaje" }` con **todos** los fallos detectados, no solo el primero. |
+| `400` | `VALIDACION` | Campos obligatorios ausentes, tipos incorrectos, valores fuera de catálogo, `:id` inválido, IDs del cuerpo que no sean números enteros positivos (no se admite texto como `"1"`), filtros inválidos (incluidos parámetros desconocidos, vacíos o repetidos), `PATCH` vacío, cuerpo ausente, cuerpo que no es un objeto JSON plano (incluidos arrays, primitivos JSON y `null`), campos desconocidos (incluido `id`), clave foránea referenciada inexistente en el cuerpo o intento de enviar campos gestionados por el servidor o inmutables (`fecha_creacion`, `fecha_resolucion`, `fecha`, `estado` en `POST /api/incidencias`, `incidencia_id` en `POST /api/incidencias/:id/comentarios`, `usuario_id` en `PATCH /api/incidencias/:id`, o `incidencia_id`/`usuario_id`/`fecha` en `PATCH /api/comentarios/:id`). En estos errores, `detalles` es siempre una lista de objetos `{ "campo", "mensaje" }` con **todos** los fallos detectados, no solo el primero. |
 | `400` | `JSON_INVALIDO` | Únicamente cuando el cuerpo de la petición contiene JSON realmente malformado (error de sintaxis JSON). |
 | `404` | `NO_ENCONTRADO` | Recurso inexistente o ruta `/api/*` no encontrada. |
 | `409` | `CONFLICTO` | Violación de `UNIQUE` (`email`, `numero_serie`) o de `ON DELETE RESTRICT` al borrar usuario/equipo con dependencias. |
@@ -318,6 +318,8 @@ Códigos de error estandarizados:
 > **Notas:**
 > - Cualquier clave foránea enviada en el cuerpo que no exista devuelve siempre `400` (`VALIDACION`); un recurso principal `:id` inexistente en la ruta devuelve `404` (`NO_ENCONTRADO`).
 > - En `PATCH`, el orden de comprobación en todas las entidades es: 1) formato del `:id` (`400 VALIDACION`), 2) existencia del recurso (`404 NO_ENCONTRADO`) y 3) validación del cuerpo y de las claves foráneas juntos (`400 VALIDACION` con **todos** los fallos en `detalles`).
+> - En `POST /api/incidencias/:id/comentarios`, el orden de comprobación es: 1) formato del `:id` (`400 VALIDACION`), 2) existencia de la incidencia (`404 NO_ENCONTRADO`) y 3) validación del cuerpo y de la clave foránea `usuario_id` juntos (`400 VALIDACION` con **todos** los fallos en `detalles`). `incidencia_id` se toma siempre de la ruta: enviarlo en el cuerpo devuelve `400 VALIDACION` explicando que se toma de la ruta.
+> - Se puede comentar una incidencia en cualquier estado (`abierta`, `en_proceso`, `resuelta`), sin alterar su `estado` ni su `fecha_resolucion`.
 > - `express.json({ strict: false })` permite que los primitivos JSON (`"texto"`, `123`, `true`, `false`) y `null` lleguen al validador y respondan `400 VALIDACION`, reservando `JSON_INVALIDO` solo para JSON sintácticamente inválido. Los validadores deben soportar un `body` igual a `null`.
 
 ### Usuarios
@@ -354,10 +356,10 @@ Códigos de error estandarizados:
 
 | Método | Ruta | Descripción | Códigos de estado |
 | --- | --- | --- | --- |
-| `GET` | `/api/incidencias/:id/comentarios` | Lista los comentarios de una incidencia (ordenados por `fecha` ascendente). | `200`, `400`, `404`, `500` |
-| `POST` | `/api/incidencias/:id/comentarios` | Crea un comentario en la incidencia (`texto`, `usuario_id`). La `fecha` la genera el servidor. | `201`, `400`, `404`, `500` |
+| `GET` | `/api/incidencias/:id/comentarios` | Lista los comentarios de una incidencia (ordenados por `fecha` ascendente y, si coincide, por `id` ascendente). | `200`, `400`, `404`, `500` |
+| `POST` | `/api/incidencias/:id/comentarios` | Crea un comentario en la incidencia (`texto`, `usuario_id`) en cualquier estado (también `resuelta`, sin modificar su `estado` ni `fecha_resolucion`). `incidencia_id` se toma siempre de la ruta (enviarlo en el cuerpo devuelve `400 VALIDACION` explicando que se toma de la ruta). La `fecha` la genera el servidor. | `201`, `400`, `404`, `500` |
 | `GET` | `/api/comentarios/:id` | Obtiene un comentario por su `id`. | `200`, `400`, `404`, `500` |
-| `PATCH` | `/api/comentarios/:id` | Edita el `texto` de un comentario existente (`incidencia_id`, `usuario_id` y `fecha` son inmutables). | `200`, `400`, `404`, `500` |
+| `PATCH` | `/api/comentarios/:id` | Edita el `texto` de un comentario existente (`incidencia_id`, `usuario_id` y `fecha` son inmutables y el mensaje de error lo explica). | `200`, `400`, `404`, `500` |
 | `DELETE` | `/api/comentarios/:id` | Elimina un comentario. | `204`, `400`, `404`, `500` |
 
 ---
@@ -376,6 +378,10 @@ Códigos de error estandarizados:
 | **Fechas ISO-8601 UTC generadas por el servidor** | Formato estándar e inequívoco compatible con JavaScript, ordenación lexicográfica correcta en SQLite y sin depender del reloj del cliente. |
 | **Actualizaciones con `PATCH` en las cuatro entidades** | Refleja mejor las ediciones parciales (por ejemplo, cambiar solo el `estado` de una incidencia o el `texto` de un comentario) sin obligar al cliente a reenviar todo el recurso. |
 | **Rutas combinadas para `comentarios`** | Listar y crear bajo `/api/incidencias/:id/comentarios` expresa la pertenencia obligatoria a una incidencia; leer, editar y borrar por `/api/comentarios/:id` simplifica las rutas cuando ya se conoce el identificador del comentario. |
+| **`incidencia_id` en `POST /api/incidencias/:id/comentarios` tomado siempre de la ruta** | Evita ambigüedades o incoherencias entre la URL y el cuerpo; enviarlo en el cuerpo devuelve `400 VALIDACION` con un mensaje que explica que se toma de la ruta. |
+| **Orden de comprobación en `POST /api/incidencias/:id/comentarios`** | Mantiene coherencia con `PATCH`: 1) formato del `:id` (`400 VALIDACION`), 2) existencia de la incidencia (`404 NO_ENCONTRADO`) y 3) cuerpo y clave foránea `usuario_id` juntos (`400 VALIDACION`). |
+| **Comentarios permitidos en cualquier estado de la incidencia** | Permite añadir notas o aclaraciones también en incidencias `resuelta` sin modificar su `estado` ni su `fecha_resolucion`. |
+| **Ordenación de comentarios por `fecha ASC, id ASC`** | Garantiza un orden cronológico determinista aunque dos comentarios coincidan exactamente en la misma marca de tiempo ISO-8601 UTC. |
 | **Filtros acotados a `estado` y `prioridad`, combinables** | Cubre exactamente el alcance funcional pedido sin añadir complejidad innecesaria ni parámetros ambiguos. |
 | **Parámetros de filtro desconocidos, vacíos o repetidos → `400 VALIDACION`** | Evita ignorar silenciosamente errores de escritura o consultas ambiguas (como `?estado=abierta&estado=resuelta` o `?orden=asc`) en `GET /api/incidencias`. |
 | **`usuario_id` inmutable en `PATCH /api/incidencias/:id`** | Quien reportó originalmente una incidencia no debe poder alterarse tras la creación; enviarlo en `PATCH` devuelve `400 VALIDACION`. |
@@ -464,6 +470,9 @@ Cada fase es pequeña, entregable y verificable antes de pasar a la siguiente.
 - [ ] `PATCH /api/incidencias/:id` rechaza `usuario_id` (inmutable) con `400 VALIDACION`.
 - [ ] `GET /api/incidencias` filtra correctamente por `estado`, por `prioridad` y por ambos a la vez, y devuelve `400 VALIDACION` ante valores inválidos o parámetros desconocidos, vacíos o repetidos.
 - [ ] Los comentarios usan rutas anidadas para `GET`/`POST` por incidencia y rutas planas `/api/comentarios/:id` para `GET`/`PATCH`/`DELETE`.
+- [ ] `GET /api/incidencias/:id/comentarios` devuelve solo los comentarios de esa incidencia ordenados por `fecha` ascendente y desempate por `id` ascendente (`[]` si no tiene), o `404` de recurso si la incidencia no existe.
+- [ ] `POST /api/incidencias/:id/comentarios` valida primero `:id` (`400`), luego existencia de la incidencia (`404`) y por último cuerpo y `usuario_id` juntos (`400`), toma `incidencia_id` de la ruta (enviarlo en el cuerpo da `400 VALIDACION` explicándolo) y permite comentar incidencias en cualquier estado (incluida `resuelta`, sin alterar su `estado` ni su `fecha_resolucion`).
+- [ ] `PATCH /api/comentarios/:id` mantiene `fecha` intacta al editar `texto` y rechaza `incidencia_id`, `usuario_id` y `fecha` como inmutables (`400 VALIDACION`) con un mensaje explicativo.
 - [ ] Borrar un **usuario** desasigna sus equipos y sus incidencias en `asignado_a_id`, pero devuelve `409` (sin cambios parciales) si reportó alguna incidencia o escribió algún comentario.
 - [ ] Borrar un **equipo** con incidencias asociadas devuelve `409`; borrar uno sin incidencias devuelve `204`.
 - [ ] Borrar una **incidencia** devuelve `204` y elimina también sus comentarios (comprobado mediante `GET /api/comentarios/:id` → `404`).

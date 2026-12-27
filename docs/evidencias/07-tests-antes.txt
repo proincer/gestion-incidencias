@@ -1,0 +1,1138 @@
+
+> gestion-incidencias@1.0.0 test
+> node --test
+
+▶ API de comentarios
+  ▶ GET /api/incidencias/:id/comentarios
+    ✖ devuelve [] cuando la incidencia existe y no tiene comentarios (32.9077ms)
+    ✖ devuelve solo los comentarios de esa incidencia ordenados por fecha y desempate por id aunque se insertaran desordenados (7.6449ms)
+    ✖ devuelve 404 NO_ENCONTRADO de recurso cuando la incidencia no existe (9.8568ms)
+    ✖ devuelve 400 VALIDACION cuando :id de incidencia es "abc" (4.3544ms)
+    ✖ devuelve 400 VALIDACION cuando :id de incidencia es "0" (5.8707ms)
+    ✖ devuelve 400 VALIDACION cuando :id de incidencia es "-1" (4.234ms)
+    ✖ devuelve 400 VALIDACION cuando :id de incidencia es "1.5" (4.7056ms)
+    ✖ devuelve 400 VALIDACION cuando :id de incidencia es "1abc" (3.6746ms)
+  ✖ GET /api/incidencias/:id/comentarios (74.342ms)
+  ▶ POST /api/incidencias/:id/comentarios
+    ✖ crea un comentario válido con trim, incidencia_id de la ruta y fecha ISO-8601 UTC del servidor (16.3927ms)
+    ✖ permite comentar incidencias en estado abierta y en_proceso (4.3556ms)
+    ✖ permite comentar una incidencia resuelta sin cambiar su estado ni su fecha_resolucion en BD (4.7583ms)
+    ✖ guarda literalmente cadenas con pinta de SQL injection sin afectar la tabla (4.4483ms)
+    ✖ respeta el orden en POST: :id inválido -> 400, :id inexistente -> 404 (antes de validar cuerpo y FK) (4.8608ms)
+    ✖ rechaza incidencia_id en el cuerpo de POST explicando que se toma de la ruta (no como campo desconocido) (5.7875ms)
+    ✖ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o texto es inválido (5.4553ms)
+    ✖ devuelve 400 VALIDACION cuando usuario_id es "1" (5.4347ms)
+    ✖ devuelve 400 VALIDACION cuando usuario_id es 0 (4.4649ms)
+    ✖ devuelve 400 VALIDACION cuando usuario_id es -1 (4.0018ms)
+    ✖ devuelve 400 VALIDACION cuando usuario_id es 1.5 (5.2251ms)
+    ✖ devuelve 400 VALIDACION cuando usuario_id es true (5.3161ms)
+    ✖ devuelve 400 VALIDACION cuando usuario_id es null (4.2866ms)
+    ✖ devuelve 400 VALIDACION cuando usuario_id no existe en BD (3.113ms)
+    ✖ acumula en detalles los errores del cuerpo junto con la clave foránea usuario_id inexistente (3.2381ms)
+    ✖ rechaza fecha y campos desconocidos incluido id en POST (3.8929ms)
+    ✖ devuelve 400 VALIDACION ante cuerpo ausente o no objeto y 400 JSON_INVALIDO si está malformado (4.3077ms)
+  ✖ POST /api/incidencias/:id/comentarios (90.4805ms)
+  ▶ GET /api/comentarios/:id
+    ✖ devuelve un comentario existente por su id con todos sus campos (3.8664ms)
+    ✖ devuelve 404 NO_ENCONTRADO de recurso cuando el comentario no existe (3.492ms)
+    ✖ devuelve 400 VALIDACION cuando :id es "abc" (3.8771ms)
+    ✖ devuelve 400 VALIDACION cuando :id es "0" (5.2445ms)
+    ✖ devuelve 400 VALIDACION cuando :id es "-1" (2.8972ms)
+    ✖ devuelve 400 VALIDACION cuando :id es "1.5" (2.7343ms)
+    ✖ devuelve 400 VALIDACION cuando :id es "1abc" (2.8175ms)
+  ✖ GET /api/comentarios/:id (25.3867ms)
+  ▶ PATCH /api/comentarios/:id
+    ✖ edita el texto aplicando trim y no cambia la fecha, incidencia_id ni usuario_id (7.717ms)
+    ✖ guarda literalmente cadenas con pinta de SQL injection al editar texto (5.6148ms)
+    ✖ rechaza incidencia_id, usuario_id y fecha como inmutables con mensaje explicativo (incluso con el mismo valor) (5.71ms)
+    ✖ rechaza campos desconocidos incluido id y acumula texto inválido con inmutables (6.5511ms)
+    ✖ devuelve 400 VALIDACION cuando texto es "" en PATCH (5.9308ms)
+    ✖ devuelve 400 VALIDACION cuando texto es "   " en PATCH (5.3482ms)
+    ✖ devuelve 400 VALIDACION cuando texto es "\t" en PATCH (6.2546ms)
+    ✖ devuelve 400 VALIDACION cuando texto es 123 en PATCH (3.6657ms)
+    ✖ devuelve 400 VALIDACION cuando texto es ["x"] en PATCH (3.55ms)
+    ✖ devuelve 400 VALIDACION cuando texto es null en PATCH (3.167ms)
+    ✖ devuelve 400 VALIDACION ante PATCH vacío, cuerpo ausente o no objeto y 400 JSON_INVALIDO si está malformado (4.6725ms)
+    ✖ respeta el orden en PATCH: :id inválido -> 400, :id inexistente -> 404 (antes de validar cuerpo) (4.6004ms)
+  ✖ PATCH /api/comentarios/:id (63.6956ms)
+  ▶ DELETE /api/comentarios/:id e integridad referencial vía API
+    ✖ elimina un comentario devolviendo 204 sin cuerpo y no afecta a otros registros (3.8602ms)
+    ✖ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (3.2451ms)
+    ✖ tras borrar por la API la incidencia, GET de su comentario da 404 y los comentarios de otras incidencias siguen intactos (8.7893ms)
+    ✖ borrar por la API un usuario con comentarios da 409, y 204 después de borrar esos comentarios (10.2532ms)
+  ✖ DELETE /api/comentarios/:id e integridad referencial vía API (26.6807ms)
+✖ API de comentarios (287.3042ms)
+▶ API /api/equipos
+  ▶ GET /api/equipos
+    ✔ devuelve una lista vacía cuando no hay equipos (46.1558ms)
+    ✔ lista todos los equipos existentes (asignados y sin asignar) (8.1457ms)
+  ✔ GET /api/equipos (54.7468ms)
+  ▶ GET /api/equipos/:id
+    ✔ devuelve un equipo existente por su id (7.4904ms)
+    ✔ devuelve 404 NO_ENCONTRADO de recurso cuando el id no existe (6.3024ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "abc" (4.4155ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "0" (4.6713ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "-1" (2.8904ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1.5" (4.7416ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1abc" (5.319ms)
+  ✔ GET /api/equipos/:id (36.5591ms)
+  ▶ POST /api/equipos
+    ✔ crea un equipo sin usuario_id devolviendo usuario_id: null y normalizando numero_serie (12.0222ms)
+    ✔ crea un equipo con usuario_id: null explícito (4.1012ms)
+    ✔ crea un equipo asignado a un usuario existente (3.2372ms)
+    ✔ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o son vacíos (3.0847ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es "1" (3.1125ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es 0 (2.8084ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es -3 (2.6693ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es 1.5 (4.007ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es true (4.5698ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id no existe en la BD (4.9206ms)
+    ✔ devuelve todos los fallos en POST cuando coinciden nombre vacío y usuario_id inexistente (4.4477ms)
+    ✔ rechaza campos desconocidos incluido id y devuelve todos los errores (4.5249ms)
+    ✔ devuelve 400 VALIDACION cuando falta el cuerpo o no es un objeto JSON (24.4492ms)
+    ✔ devuelve 400 JSON_INVALIDO solo cuando el JSON está malformado (5.5483ms)
+    ✔ devuelve 409 CONFLICTO al duplicar numero_serie con distintas mayúsculas y espacios (4.3586ms)
+  ✔ POST /api/equipos (88.8738ms)
+  ▶ PATCH /api/equipos/:id
+    ✔ actualiza parcialmente campos de texto manteniendo el resto intacto (4.7773ms)
+    ✔ normaliza numero_serie y permite guardar el mismo en minúsculas sin dar 409 (6.0893ms)
+    ✔ asigna un usuario_id existente y luego permite desasignarlo con usuario_id: null (11.05ms)
+    ✔ devuelve 409 CONFLICTO si numero_serie ya pertenece a otro equipo (distintas mayúsculas) (4.9822ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio se envía a null o solo espacios (10.6073ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es "1" (3.9824ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es 0 (3.839ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es -2 (4.6253ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es 2.5 (5.1446ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es false (3.1976ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id no existe en la BD (3.2322ms)
+    ✔ devuelve todos los fallos en PATCH cuando coinciden nombre vacío y usuario_id inexistente (3.9764ms)
+    ✔ devuelve 400 VALIDACION ante PATCH vacío, cuerpo ausente o no objeto (22.6589ms)
+    ✔ rechaza campos desconocidos incluido id y acumula todos los fallos (2.9275ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (7.0251ms)
+  ✔ PATCH /api/equipos/:id (99.0455ms)
+  ▶ DELETE /api/equipos/:id
+    ✔ elimina un equipo sin incidencias devolviendo 204 sin cuerpo (3.8609ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el equipo tiene una incidencia asociada (RESTRICT) (3.6269ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (4.6201ms)
+  ✔ DELETE /api/equipos/:id (12.338ms)
+✔ API /api/equipos (297.6367ms)
+▶ API /api/incidencias
+  ▶ GET /api/incidencias
+    ✔ devuelve una lista vacía cuando no hay incidencias (32.8689ms)
+    ✔ lista todas las incidencias ordenadas por id con sus campos exactos (10.2179ms)
+    ✔ filtra por estado, por prioridad, combinados y devuelve [] sin resultados (35.3164ms)
+    ✔ devuelve 400 VALIDACION ante filtro fuera de catálogo (?estado=cerrada) (3.7147ms)
+    ✔ devuelve 400 VALIDACION ante filtro fuera de catálogo (?estado=ABIERTA) (2.8892ms)
+    ✔ devuelve 400 VALIDACION ante filtro fuera de catálogo (?prioridad=urgente) (4.0026ms)
+    ✔ devuelve 400 VALIDACION ante filtro fuera de catálogo (?prioridad=ALTA) (4.6425ms)
+    ✔ devuelve 400 VALIDACION acumulando ambos filtros cuando estado y prioridad son inválidos (3.5907ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?orden=asc) (3.7032ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?usuario_id=1) (2.9655ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?estado=) (3.1056ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?prioridad=) (4.4098ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?estado=%20%20) (2.7141ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?prioridad=%09) (2.4776ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?estado=abierta&estado=resuelta) (2.9789ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?estado=abierta&estado=abierta) (3.9512ms)
+    ✔ devuelve 400 VALIDACION ante filtro desconocido, vacío o repetido (?prioridad=baja&prioridad=alta) (4.4392ms)
+    ✔ acumula en detalles todos los fallos de filtros desconocidos, vacíos e inválidos (3.0739ms)
+  ✔ GET /api/incidencias (132.5365ms)
+  ▶ GET /api/incidencias/:id
+    ✔ devuelve una incidencia existente por su id (3.8211ms)
+    ✔ devuelve 404 NO_ENCONTRADO de recurso cuando el id no existe (3.6597ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "abc" (2.563ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "0" (2.6089ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "-1" (2.601ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1.5" (2.4669ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1abc" (2.4572ms)
+  ✔ GET /api/incidencias/:id (20.5536ms)
+  ▶ POST /api/incidencias
+    ✔ crea una incidencia mínima (sin equipo_id ni asignado_a_id), abierta y con fecha_creacion del servidor (13.2391ms)
+    ✔ crea una incidencia con asignado_a_id y equipo_id explícitamente a null (3.9065ms)
+    ✔ permite crear una incidencia con las tres referencias (incluso sobre un equipo asignado a otro usuario) (5.5572ms)
+    ✔ guarda literalmente cadenas con pinta de SQL injection sin afectar la tabla (5.9626ms)
+    ✔ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o están vacíos (5.9151ms)
+    ✔ devuelve 400 VALIDACION cuando prioridad es "urgente" (5.4635ms)
+    ✔ devuelve 400 VALIDACION cuando prioridad es "ALTA" (6.7978ms)
+    ✔ devuelve 400 VALIDACION cuando prioridad es "" (6.2916ms)
+    ✔ devuelve 400 VALIDACION cuando prioridad es null (3.7025ms)
+    ✔ devuelve 400 VALIDACION cuando prioridad es 123 (5.0422ms)
+    ✔ rechaza tipos incorrectos en titulo y descripcion devolviendo todos los fallos (4.8156ms)
+    ✔ devuelve 400 VALIDACION cuando las claves foráneas son "1" (3.0593ms)
+    ✔ devuelve 400 VALIDACION cuando las claves foráneas son 0 (2.7256ms)
+    ✔ devuelve 400 VALIDACION cuando las claves foráneas son -1 (3.8775ms)
+    ✔ devuelve 400 VALIDACION cuando las claves foráneas son 1.5 (4.8652ms)
+    ✔ devuelve 400 VALIDACION cuando las claves foráneas son true (4.3767ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es null (4.5326ms)
+    ✔ devuelve las tres claves foráneas inexistentes a la vez en error.detalles (4.1611ms)
+    ✔ acumula errores de campos junto con clave foránea inexistente en POST (2.7568ms)
+    ✔ rechaza fecha_creacion, fecha_resolucion, estado y campos desconocidos incluido id en POST (3.8052ms)
+    ✔ devuelve 400 VALIDACION ante cuerpo ausente o no objeto en POST (20.9766ms)
+    ✔ devuelve 400 JSON_INVALIDO solo cuando el JSON está malformado (4.2391ms)
+  ✔ POST /api/incidencias (127.2842ms)
+  ▶ PATCH /api/incidencias/:id
+    ✔ actualiza parcialmente titulo, descripcion o prioridad manteniendo el resto intacto (5.2014ms)
+    ✔ asigna y desasigna asignado_a_id y equipo_id con null (6.0322ms)
+    ✔ al pasar estado a resuelta junto con titulo y asignado_a_id aplica los tres cambios y rellena fecha_resolucion (3.944ms)
+    ✔ permite transiciones libres entre abierta, en_proceso y resuelta (19.2934ms)
+    ▶ gestión de fecha_resolucion (con fecha antigua fija en BD)
+      ✔ se rellena al resolver desde abierta (5.0897ms)
+      ✔ no cambia si ya está resuelta y se edita otro campo (2.8163ms)
+      ✔ no cambia si ya está resuelta y se reenvía estado "resuelta" (2.3724ms)
+      ✔ se borra al reabrir (resuelta -> abierta) (2.6801ms)
+      ✔ se borra al reabrir (resuelta -> en_proceso) (3.1376ms)
+      ✔ al reabrir y volver a resolver sustituye la fecha antigua por una nueva fecha actual (4.7459ms)
+    ✔ gestión de fecha_resolucion (con fecha antigua fija en BD) (21.099ms)
+    ✔ PATCH con estado "resuelta" y otro campo inválido da 400 y no cambia estado ni fecha_resolucion en BD (3.9921ms)
+    ✔ devuelve 400 VALIDACION cuando se intenta enviar usuario_id (inmutable), incluso con el mismo valor (4.0816ms)
+    ✔ rechaza fecha_creacion, fecha_resolucion y campos desconocidos incluido id en PATCH (2.9933ms)
+    ✔ acumula en detalles titulo vacío, usuario_id inmutable y claves foráneas inexistentes en PATCH (2.5825ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando asignado_a_id y equipo_id son "1" (2.5263ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando asignado_a_id y equipo_id son 0 (2.6499ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando asignado_a_id y equipo_id son -2 (2.2356ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando asignado_a_id y equipo_id son 2.5 (2.2417ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando asignado_a_id y equipo_id son false (2.6522ms)
+    ✔ devuelve 400 VALIDACION cuando campos obligatorios se envían a null, espacios o valor inválido (4.8449ms)
+    ✔ devuelve 400 VALIDACION ante PATCH vacío, cuerpo ausente o no objeto y 400 JSON_INVALIDO si está malformado (13.4164ms)
+    ✔ respeta el orden en PATCH: :id inválido -> 400, :id inexistente -> 404 (antes de validar cuerpo) (3.6301ms)
+  ✔ PATCH /api/incidencias/:id (104.0782ms)
+  ▶ DELETE /api/incidencias/:id
+    ✔ elimina una incidencia sin comentarios devolviendo 204 sin cuerpo (2.3107ms)
+    ✔ borrar una incidencia elimina sus comentarios (CASCADE) y no afecta a los de otras incidencias (2.5717ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (3.5249ms)
+  ✔ DELETE /api/incidencias/:id (8.5386ms)
+✔ API /api/incidencias (403.1679ms)
+▶ API /api/usuarios
+  ▶ GET /api/usuarios
+    ✔ devuelve una lista vacía cuando no hay usuarios (47.7521ms)
+    ✔ lista todos los usuarios existentes con sus campos exactos (10.1921ms)
+  ✔ GET /api/usuarios (58.6627ms)
+  ▶ GET /api/usuarios/:id
+    ✔ devuelve un usuario existente por su id (9.4798ms)
+    ✔ devuelve 404 NO_ENCONTRADO de recurso cuando el id no existe (6.8862ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "abc" (4.9858ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "0" (2.9404ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "-1" (5.1014ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1.5" (4.7959ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1abc" (4.0009ms)
+  ✔ GET /api/usuarios/:id (38.9629ms)
+  ▶ POST /api/usuarios
+    ✔ crea un usuario válido, aplica trim y normaliza email a minúsculas (16.0965ms)
+    ✔ guarda literalmente cadenas con pinta de SQL injection sin afectar la tabla (3.2475ms)
+    ✔ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o son inválidos (3.4666ms)
+    ✔ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@b..es) (3.606ms)
+    ✔ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@b.es.) (2.9325ms)
+    ✔ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@.b.es) (3.0011ms)
+    ✔ rechaza tipos incorrectos en los campos de texto devolviendo todos los errores (2.7726ms)
+    ✔ rechaza campos desconocidos incluido id y acumula el resto de fallos (3.6399ms)
+    ✔ devuelve 400 VALIDACION cuando falta el cuerpo de la petición (7.7019ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto ([]) (4.1717ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto ("texto") (4.227ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (123) (4.239ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (true) (3.7972ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (null) (2.981ms)
+    ✔ devuelve 400 JSON_INVALIDO solo cuando el JSON está malformado (3.5684ms)
+    ✔ devuelve 409 CONFLICTO al duplicar email con distintas mayúsculas y espacios (4.1522ms)
+  ✔ POST /api/usuarios (74.4981ms)
+  ▶ PATCH /api/usuarios/:id
+    ✔ actualiza parcialmente un campo manteniendo intactos los demás (6.6247ms)
+    ✔ normaliza el email y permite guardar el mismo email con distintas mayúsculas (7.2876ms)
+    ✔ devuelve 409 CONFLICTO si el nuevo email pertenece a otro usuario (distintas mayúsculas) (6.1793ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio se envía a null (4.8097ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@b..es) (4.7385ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@b.es.) (4.2876ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@.b.es) (4.4222ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio solo contiene espacios (8.1159ms)
+    ✔ devuelve 400 VALIDACION ante PATCH vacío sin modificar la BD (5.59ms)
+    ✔ devuelve 400 VALIDACION ante cuerpo ausente o no objeto en PATCH (21.4362ms)
+    ✔ rechaza campos desconocidos incluido id y devuelve todos los fallos (3.8349ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (10.0209ms)
+  ✔ PATCH /api/usuarios/:id (88.5576ms)
+  ▶ DELETE /api/usuarios/:id
+    ✔ elimina un usuario sin dependencias devolviendo 204 sin cuerpo (5.0955ms)
+    ✔ al borrar un usuario sin incidencias reportadas ni comentarios aplica SET NULL en equipos y asignado_a_id (6.0623ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el usuario reportó una incidencia (RESTRICT) (5.2624ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el usuario escribió un comentario (RESTRICT) (5.3254ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (8.7141ms)
+  ✔ DELETE /api/usuarios/:id (30.8432ms)
+✔ API /api/usuarios (297.6471ms)
+ℹ tests 204
+ℹ suites 25
+ℹ pass 156
+ℹ fail 48
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 663.2848
+
+✖ failing tests:
+
+test at tests\comentarios.test.js:73:5
+✖ devuelve [] cuando la incidencia existe y no tiene comentarios (32.9077ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:80:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1518:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1518:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:84:5
+✖ devuelve solo los comentarios de esa incidencia ordenados por fecha y desempate por id aunque se insertaran desordenados (7.6449ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:124:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:128:5
+✖ devuelve 404 NO_ENCONTRADO de recurso cuando la incidencia no existe (9.8568ms)
+  AssertionError [ERR_ASSERTION]: Se recibió un 404 de ruta inexistente en lugar de recurso no encontrado.
+      at assertResourceNotFound (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/helpers/testDb.js:172:10)
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:132:7)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Ruta no encontrada: GET /api/incidencias/9999/comentarios',
+    expected: /^Ruta no encontrada:/i,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:136:7
+✖ devuelve 400 VALIDACION cuando :id de incidencia es "abc" (4.3544ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:141:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:136:7
+✖ devuelve 400 VALIDACION cuando :id de incidencia es "0" (5.8707ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:141:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:136:7
+✖ devuelve 400 VALIDACION cuando :id de incidencia es "-1" (4.234ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:141:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:136:7
+✖ devuelve 400 VALIDACION cuando :id de incidencia es "1.5" (4.7056ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:141:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:136:7
+✖ devuelve 400 VALIDACION cuando :id de incidencia es "1abc" (3.6746ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:141:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:148:5
+✖ crea un comentario válido con trim, incidencia_id de la ruta y fecha ISO-8601 UTC del servidor (16.3927ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 201
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:161:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1518:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:178:5
+✖ permite comentar incidencias en estado abierta y en_proceso (4.3556ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 201
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:187:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:200:5
+✖ permite comentar una incidencia resuelta sin cambiar su estado ni su fecha_resolucion en BD (4.7583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 201
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:219:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:236:5
+✖ guarda literalmente cadenas con pinta de SQL injection sin afectar la tabla (4.4483ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 201
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:247:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:254:5
+✖ respeta el orden en POST: :id inválido -> 400, :id inexistente -> 404 (antes de validar cuerpo y FK) (4.8608ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:261:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:283:5
+✖ rechaza incidencia_id en el cuerpo de POST explicando que se toma de la ruta (no como campo desconocido) (5.7875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:295:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:317:5
+✖ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o texto es inválido (5.4553ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:323:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:343:7
+✖ devuelve 400 VALIDACION cuando usuario_id es "1" (5.4347ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:353:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:343:7
+✖ devuelve 400 VALIDACION cuando usuario_id es 0 (4.4649ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:353:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:343:7
+✖ devuelve 400 VALIDACION cuando usuario_id es -1 (4.0018ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:353:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:343:7
+✖ devuelve 400 VALIDACION cuando usuario_id es 1.5 (5.2251ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:353:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:343:7
+✖ devuelve 400 VALIDACION cuando usuario_id es true (5.3161ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:353:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:343:7
+✖ devuelve 400 VALIDACION cuando usuario_id es null (4.2866ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:353:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:361:5
+✖ devuelve 400 VALIDACION cuando usuario_id no existe en BD (3.113ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:371:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:378:5
+✖ acumula en detalles los errores del cuerpo junto con la clave foránea usuario_id inexistente (3.2381ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:390:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:403:5
+✖ rechaza fecha y campos desconocidos incluido id en POST (3.8929ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:416:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:424:5
+✖ devuelve 400 VALIDACION ante cuerpo ausente o no objeto y 400 JSON_INVALIDO si está malformado (4.3077ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:430:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:461:5
+✖ devuelve un comentario existente por su id con todos sus campos (3.8664ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:472:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1518:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:476:5
+✖ devuelve 404 NO_ENCONTRADO de recurso cuando el comentario no existe (3.492ms)
+  AssertionError [ERR_ASSERTION]: Se recibió un 404 de ruta inexistente en lugar de recurso no encontrado.
+      at assertResourceNotFound (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/helpers/testDb.js:172:10)
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:480:7)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Ruta no encontrada: GET /api/comentarios/9999',
+    expected: /^Ruta no encontrada:/i,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:484:7
+✖ devuelve 400 VALIDACION cuando :id es "abc" (3.8771ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:487:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:484:7
+✖ devuelve 400 VALIDACION cuando :id es "0" (5.2445ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:487:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:484:7
+✖ devuelve 400 VALIDACION cuando :id es "-1" (2.8972ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:487:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:484:7
+✖ devuelve 400 VALIDACION cuando :id es "1.5" (2.7343ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:487:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:484:7
+✖ devuelve 400 VALIDACION cuando :id es "1abc" (2.8175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:487:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:494:5
+✖ edita el texto aplicando trim y no cambia la fecha, incidencia_id ni usuario_id (7.717ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:514:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1518:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:523:5
+✖ guarda literalmente cadenas con pinta de SQL injection al editar texto (5.6148ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:537:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:542:5
+✖ rechaza incidencia_id, usuario_id y fecha como inmutables con mensaje explicativo (incluso con el mismo valor) (5.71ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:559:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:599:5
+✖ rechaza campos desconocidos incluido id y acumula texto inválido con inmutables (6.5511ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:619:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:637:7
+✖ devuelve 400 VALIDACION cuando texto es "" en PATCH (5.9308ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:650:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:637:7
+✖ devuelve 400 VALIDACION cuando texto es "   " en PATCH (5.3482ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:650:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:637:7
+✖ devuelve 400 VALIDACION cuando texto es "\t" en PATCH (6.2546ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:650:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:637:7
+✖ devuelve 400 VALIDACION cuando texto es 123 en PATCH (3.6657ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:650:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:637:7
+✖ devuelve 400 VALIDACION cuando texto es ["x"] en PATCH (3.55ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:650:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:637:7
+✖ devuelve 400 VALIDACION cuando texto es null en PATCH (3.167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:650:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:660:5
+✖ devuelve 400 VALIDACION ante PATCH vacío, cuerpo ausente o no objeto y 400 JSON_INVALIDO si está malformado (4.6725ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:672:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:703:5
+✖ respeta el orden en PATCH: :id inválido -> 400, :id inexistente -> 404 (antes de validar cuerpo) (4.6004ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:707:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:719:5
+✖ elimina un comentario devolviendo 204 sin cuerpo y no afecta a otros registros (3.8602ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:734:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1518:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:750:5
+✖ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (3.2451ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:752:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:760:5
+✖ tras borrar por la API la incidencia, GET de su comentario da 404 y los comentarios de otras incidencias siguen intactos (8.7893ms)
+  AssertionError [ERR_ASSERTION]: Se recibió un 404 de ruta inexistente en lugar de recurso no encontrado.
+      at assertResourceNotFound (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/helpers/testDb.js:172:10)
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:782:7)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Ruta no encontrada: GET /api/comentarios/1',
+    expected: /^Ruta no encontrada:/i,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at tests\comentarios.test.js:791:5
+✖ borrar por la API un usuario con comentarios da 409, y 204 después de borrar esos comentarios (10.2532ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 204
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/comentarios.test.js:816:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 204,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
