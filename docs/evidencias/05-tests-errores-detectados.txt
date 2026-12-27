@@ -1,0 +1,262 @@
+
+> gestion-incidencias@1.0.0 test
+> node --test
+
+▶ API /api/equipos
+  ▶ GET /api/equipos
+    ✔ devuelve una lista vacía cuando no hay equipos (28.0233ms)
+    ✔ lista todos los equipos existentes (asignados y sin asignar) (6.9396ms)
+  ✔ GET /api/equipos (35.3908ms)
+  ▶ GET /api/equipos/:id
+    ✔ devuelve un equipo existente por su id (8.3956ms)
+    ✔ devuelve 404 NO_ENCONTRADO de recurso cuando el id no existe (3.8746ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "abc" (3.4605ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "0" (2.7324ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "-1" (2.7522ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1.5" (3.2381ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1abc" (3.195ms)
+  ✔ GET /api/equipos/:id (28.186ms)
+  ▶ POST /api/equipos
+    ✔ crea un equipo sin usuario_id devolviendo usuario_id: null y normalizando numero_serie (10.5293ms)
+    ✔ crea un equipo con usuario_id: null explícito (2.9283ms)
+    ✔ crea un equipo asignado a un usuario existente (3.0133ms)
+    ✔ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o son vacíos (2.76ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es "1" (2.7383ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es 0 (2.5404ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es -3 (2.4059ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es 1.5 (3.0073ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es true (2.7587ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id no existe en la BD (2.9248ms)
+    ✖ devuelve todos los fallos en POST cuando coinciden nombre vacío y usuario_id inexistente (2.838ms)
+    ✔ rechaza campos desconocidos incluido id y devuelve todos los errores (3.6613ms)
+    ✔ devuelve 400 VALIDACION cuando falta el cuerpo o no es un objeto JSON (13.6169ms)
+    ✔ devuelve 400 JSON_INVALIDO solo cuando el JSON está malformado (2.945ms)
+    ✔ devuelve 409 CONFLICTO al duplicar numero_serie con distintas mayúsculas y espacios (3.0896ms)
+  ✖ POST /api/equipos (62.4403ms)
+  ▶ PATCH /api/equipos/:id
+    ✔ actualiza parcialmente campos de texto manteniendo el resto intacto (4.1382ms)
+    ✔ normaliza numero_serie y permite guardar el mismo en minúsculas sin dar 409 (2.8266ms)
+    ✔ asigna un usuario_id existente y luego permite desasignarlo con usuario_id: null (4.8917ms)
+    ✔ devuelve 409 CONFLICTO si numero_serie ya pertenece a otro equipo (distintas mayúsculas) (2.6766ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio se envía a null o solo espacios (6.4059ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es "1" (2.8769ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es 0 (2.6318ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es -2 (2.4252ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es 2.5 (2.4093ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es false (2.8501ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id no existe en la BD (2.8408ms)
+    ✖ devuelve todos los fallos en PATCH cuando coinciden nombre vacío y usuario_id inexistente (3.0365ms)
+    ✔ devuelve 400 VALIDACION ante PATCH vacío, cuerpo ausente o no objeto (15.4739ms)
+    ✔ rechaza campos desconocidos incluido id y acumula todos los fallos (3.3026ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (5.5448ms)
+  ✖ PATCH /api/equipos/:id (65.0161ms)
+  ▶ DELETE /api/equipos/:id
+    ✔ elimina un equipo sin incidencias devolviendo 204 sin cuerpo (3.9308ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el equipo tiene una incidencia asociada (RESTRICT) (3.2419ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (5.6613ms)
+  ✔ DELETE /api/equipos/:id (13.0096ms)
+✖ API /api/equipos (210.0991ms)
+▶ API /api/usuarios
+  ▶ GET /api/usuarios
+    ✔ devuelve una lista vacía cuando no hay usuarios (28.1408ms)
+    ✔ lista todos los usuarios existentes con sus campos exactos (7.2077ms)
+  ✔ GET /api/usuarios (35.8386ms)
+  ▶ GET /api/usuarios/:id
+    ✔ devuelve un usuario existente por su id (8.9588ms)
+    ✔ devuelve 404 NO_ENCONTRADO de recurso cuando el id no existe (4.0975ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "abc" (3.4307ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "0" (3.0999ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "-1" (2.8995ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1.5" (2.7595ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1abc" (2.9481ms)
+  ✔ GET /api/usuarios/:id (28.7074ms)
+  ▶ POST /api/usuarios
+    ✔ crea un usuario válido, aplica trim y normaliza email a minúsculas (11.0028ms)
+    ✔ guarda literalmente cadenas con pinta de SQL injection sin afectar la tabla (2.8587ms)
+    ✔ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o son inválidos (2.7736ms)
+    ✖ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@b..es) (2.9932ms)
+    ✖ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@b.es.) (3.7114ms)
+    ✖ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@.b.es) (2.9433ms)
+    ✔ rechaza tipos incorrectos en los campos de texto devolviendo todos los errores (2.7238ms)
+    ✔ rechaza campos desconocidos incluido id y acumula el resto de fallos (2.6033ms)
+    ✔ devuelve 400 VALIDACION cuando falta el cuerpo de la petición (4.3121ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto ([]) (2.5602ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto ("texto") (2.3858ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (123) (2.3477ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (true) (2.4233ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (null) (2.1859ms)
+    ✔ devuelve 400 JSON_INVALIDO solo cuando el JSON está malformado (3.0596ms)
+    ✔ devuelve 409 CONFLICTO al duplicar email con distintas mayúsculas y espacios (3.0837ms)
+  ✖ POST /api/usuarios (54.7313ms)
+  ▶ PATCH /api/usuarios/:id
+    ✔ actualiza parcialmente un campo manteniendo intactos los demás (4.4421ms)
+    ✔ normaliza el email y permite guardar el mismo email con distintas mayúsculas (2.7425ms)
+    ✔ devuelve 409 CONFLICTO si el nuevo email pertenece a otro usuario (distintas mayúsculas) (2.995ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio se envía a null (2.6784ms)
+    ✖ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@b..es) (2.8374ms)
+    ✖ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@b.es.) (3.038ms)
+    ✖ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@.b.es) (3.4061ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio solo contiene espacios (4.869ms)
+    ✔ devuelve 400 VALIDACION ante PATCH vacío sin modificar la BD (2.9471ms)
+    ✔ devuelve 400 VALIDACION ante cuerpo ausente o no objeto en PATCH (11.7825ms)
+    ✔ rechaza campos desconocidos incluido id y devuelve todos los fallos (2.8209ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (4.1204ms)
+  ✖ PATCH /api/usuarios/:id (49.1718ms)
+  ▶ DELETE /api/usuarios/:id
+    ✔ elimina un usuario sin dependencias devolviendo 204 sin cuerpo (3.5292ms)
+    ✔ al borrar un usuario sin incidencias reportadas ni comentarios aplica SET NULL en equipos y asignado_a_id (3.1339ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el usuario reportó una incidencia (RESTRICT) (3.0371ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el usuario escribió un comentario (RESTRICT) (3.4475ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (5.4422ms)
+  ✔ DELETE /api/usuarios/:id (18.8687ms)
+✖ API /api/usuarios (193.3525ms)
+ℹ tests 84
+ℹ suites 12
+ℹ pass 76
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 418.2087
+
+✖ failing tests:
+
+test at tests\equipos.test.js:209:5
+✖ devuelve todos los fallos en POST cuando coinciden nombre vacío y usuario_id inexistente (2.838ms)
+  AssertionError [ERR_ASSERTION]: Se esperaba el campo "usuario_id" en error.detalles. Recibido: ["nombre"]
+      at assertValidationError (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/helpers/testDb.js:163:12)
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/equipos.test.js:218:7)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\equipos.test.js:497:5
+✖ devuelve todos los fallos en PATCH cuando coinciden nombre vacío y usuario_id inexistente (3.0365ms)
+  AssertionError [ERR_ASSERTION]: Se esperaba el campo "usuario_id" en error.detalles. Recibido: ["nombre"]
+      at assertValidationError (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/helpers/testDb.js:163:12)
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/equipos.test.js:513:7)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\usuarios.test.js:149:7
+✖ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@b..es) (2.9932ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/usuarios.test.js:156:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\usuarios.test.js:149:7
+✖ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@b.es.) (3.7114ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/usuarios.test.js:156:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\usuarios.test.js:149:7
+✖ devuelve 400 VALIDACION en POST cuando email tiene dominio inválido (a@.b.es) (2.9433ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  201 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/usuarios.test.js:156:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 201,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\usuarios.test.js:361:7
+✖ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@b..es) (2.8374ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/usuarios.test.js:372:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\usuarios.test.js:361:7
+✖ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@b.es.) (3.038ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/usuarios.test.js:372:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\usuarios.test.js:361:7
+✖ devuelve 400 VALIDACION en PATCH cuando email tiene dominio inválido (a@.b.es) (3.4061ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 400
+  
+      at TestContext.<anonymous> (file:///C:/San%20Valero/Segundo/Sostenibilidad%20Aplicada%20al%20Servicio%20Productivo/AA1/gestion-incidencias/tests/usuarios.test.js:372:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

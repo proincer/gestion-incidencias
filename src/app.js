@@ -1,14 +1,20 @@
 import express from 'express';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import { createEquiposRouter } from './routes/equipos.routes.js';
+import { createUsuariosRouter } from './routes/usuarios.routes.js';
 
 export function createApp(db) {
   const app = express();
   app.locals.db = db;
 
+  // strict: false permite que primitivos JSON y null lleguen al validador (400 VALIDACION).
   // En Express 5, req.body permanece undefined si no llega cuerpo o no coincide Content-Type.
-  app.use(express.json());
+  app.use(express.json({ strict: false }));
 
-  // Aquí se montarán las rutas /api/* de entidades (Fases 4-6)
+  app.use('/api/usuarios', createUsuariosRouter(db));
+  app.use('/api/equipos', createEquiposRouter(db));
+
+  // Aquí se montarán las rutas /api/* de incidencias y comentarios (Fases 5-6)
   // y los archivos estáticos de public/ (Fase 7).
 
   // 404 JSON solo para /api (y subrutas /api/*), compatible con la sintaxis de Express 5.

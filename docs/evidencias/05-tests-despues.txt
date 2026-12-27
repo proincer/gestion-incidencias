@@ -1,0 +1,112 @@
+
+> gestion-incidencias@1.0.0 test
+> node --test
+
+▶ API /api/equipos
+  ▶ GET /api/equipos
+    ✔ devuelve una lista vacía cuando no hay equipos (28.3882ms)
+    ✔ lista todos los equipos existentes (asignados y sin asignar) (5.9444ms)
+  ✔ GET /api/equipos (34.8386ms)
+  ▶ GET /api/equipos/:id
+    ✔ devuelve un equipo existente por su id (7.8074ms)
+    ✔ devuelve 404 NO_ENCONTRADO de recurso cuando el id no existe (3.7219ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "abc" (3.0817ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "0" (2.5944ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "-1" (2.7901ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1.5" (2.575ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1abc" (2.9693ms)
+  ✔ GET /api/equipos/:id (26.0505ms)
+  ▶ POST /api/equipos
+    ✔ crea un equipo sin usuario_id devolviendo usuario_id: null y normalizando numero_serie (10.4317ms)
+    ✔ crea un equipo con usuario_id: null explícito (2.7764ms)
+    ✔ crea un equipo asignado a un usuario existente (2.6818ms)
+    ✔ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o son vacíos (2.5892ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es "1" (2.5472ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es 0 (2.6056ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es -3 (2.5301ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es 1.5 (2.8505ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id es true (2.5095ms)
+    ✔ devuelve 400 VALIDACION cuando usuario_id no existe en la BD (2.7053ms)
+    ✔ rechaza campos desconocidos incluido id y devuelve todos los errores (2.4129ms)
+    ✔ devuelve 400 VALIDACION cuando falta el cuerpo o no es un objeto JSON (12.7679ms)
+    ✔ devuelve 400 JSON_INVALIDO solo cuando el JSON está malformado (2.9796ms)
+    ✔ devuelve 409 CONFLICTO al duplicar numero_serie con distintas mayúsculas y espacios (2.887ms)
+  ✔ POST /api/equipos (55.8376ms)
+  ▶ PATCH /api/equipos/:id
+    ✔ actualiza parcialmente campos de texto manteniendo el resto intacto (3.4797ms)
+    ✔ normaliza numero_serie y permite guardar el mismo en minúsculas sin dar 409 (2.7352ms)
+    ✔ asigna un usuario_id existente y luego permite desasignarlo con usuario_id: null (4.4939ms)
+    ✔ devuelve 409 CONFLICTO si numero_serie ya pertenece a otro equipo (distintas mayúsculas) (2.8407ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio se envía a null o solo espacios (4.631ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es "1" (4.4962ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es 0 (2.6812ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es -2 (2.6224ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es 2.5 (2.3823ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id es false (2.7786ms)
+    ✔ devuelve 400 VALIDACION en PATCH cuando usuario_id no existe en la BD (2.5687ms)
+    ✔ devuelve 400 VALIDACION ante PATCH vacío, cuerpo ausente o no objeto (12.7541ms)
+    ✔ rechaza campos desconocidos incluido id y acumula todos los fallos (3.1842ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (4.0325ms)
+  ✔ PATCH /api/equipos/:id (56.2278ms)
+  ▶ DELETE /api/equipos/:id
+    ✔ elimina un equipo sin incidencias devolviendo 204 sin cuerpo (2.3949ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el equipo tiene una incidencia asociada (RESTRICT) (2.6287ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (3.8494ms)
+  ✔ DELETE /api/equipos/:id (9.0072ms)
+✔ API /api/equipos (187.9704ms)
+▶ API /api/usuarios
+  ▶ GET /api/usuarios
+    ✔ devuelve una lista vacía cuando no hay usuarios (28.3529ms)
+    ✔ lista todos los usuarios existentes con sus campos exactos (7.3119ms)
+  ✔ GET /api/usuarios (36.0796ms)
+  ▶ GET /api/usuarios/:id
+    ✔ devuelve un usuario existente por su id (6.6267ms)
+    ✔ devuelve 404 NO_ENCONTRADO de recurso cuando el id no existe (3.5695ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "abc" (3.0344ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "0" (2.6882ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "-1" (2.6709ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1.5" (2.6626ms)
+    ✔ devuelve 400 VALIDACION cuando :id es "1abc" (2.875ms)
+  ✔ GET /api/usuarios/:id (24.6144ms)
+  ▶ POST /api/usuarios
+    ✔ crea un usuario válido, aplica trim y normaliza email a minúsculas (10.5972ms)
+    ✔ guarda literalmente cadenas con pinta de SQL injection sin afectar la tabla (2.8164ms)
+    ✔ devuelve 400 VALIDACION con todos los fallos cuando faltan obligatorios o son inválidos (2.6418ms)
+    ✔ rechaza tipos incorrectos en los campos de texto devolviendo todos los errores (2.4285ms)
+    ✔ rechaza campos desconocidos incluido id y acumula el resto de fallos (2.683ms)
+    ✔ devuelve 400 VALIDACION cuando falta el cuerpo de la petición (4.4878ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto ([]) (2.7158ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto ("texto") (2.532ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (123) (2.6333ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (true) (2.4482ms)
+    ✔ devuelve 400 VALIDACION cuando el cuerpo JSON no es un objeto (null) (2.1998ms)
+    ✔ devuelve 400 JSON_INVALIDO solo cuando el JSON está malformado (2.7327ms)
+    ✔ devuelve 409 CONFLICTO al duplicar email con distintas mayúsculas y espacios (2.7209ms)
+  ✔ POST /api/usuarios (44.1532ms)
+  ▶ PATCH /api/usuarios/:id
+    ✔ actualiza parcialmente un campo manteniendo intactos los demás (3.1808ms)
+    ✔ normaliza el email y permite guardar el mismo email con distintas mayúsculas (2.6681ms)
+    ✔ devuelve 409 CONFLICTO si el nuevo email pertenece a otro usuario (distintas mayúsculas) (2.6264ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio se envía a null (2.6768ms)
+    ✔ devuelve 400 VALIDACION cuando un campo obligatorio solo contiene espacios (2.7646ms)
+    ✔ devuelve 400 VALIDACION ante PATCH vacío sin modificar la BD (2.6608ms)
+    ✔ devuelve 400 VALIDACION ante cuerpo ausente o no objeto en PATCH (11.0603ms)
+    ✔ rechaza campos desconocidos incluido id y devuelve todos los fallos (3.4931ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (6.1443ms)
+  ✔ PATCH /api/usuarios/:id (37.6546ms)
+  ▶ DELETE /api/usuarios/:id
+    ✔ elimina un usuario sin dependencias devolviendo 204 sin cuerpo (3.0718ms)
+    ✔ al borrar un usuario sin incidencias reportadas ni comentarios aplica SET NULL en equipos y asignado_a_id (2.7336ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el usuario reportó una incidencia (RESTRICT) (2.8261ms)
+    ✔ devuelve 409 CONFLICTO sin cambios parciales si el usuario escribió un comentario (RESTRICT) (2.7568ms)
+    ✔ devuelve 400 VALIDACION para :id inválido y 404 NO_ENCONTRADO de recurso si no existe (4.0365ms)
+  ✔ DELETE /api/usuarios/:id (15.6373ms)
+✔ API /api/usuarios (163.8962ms)
+ℹ tests 76
+ℹ suites 12
+ℹ pass 76
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 395.275

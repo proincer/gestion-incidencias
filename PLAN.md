@@ -69,7 +69,7 @@ La aplicación **no incluye inicio de sesión, sesiones ni control de permisos**
 La aplicación sigue una arquitectura en capas sencilla dentro de un único proyecto Node.js:
 
 - **Presentación (frontend estático):** HTML, CSS y módulos ES de JavaScript servidos por Express desde `public/` en el mismo origen y puerto que la API (evita problemas de CORS).
-- **HTTP / API (Express):** `createApp(db)` en `src/app.js` configura middlewares (`express.json()`, estáticos, rutas `/api`, manejo de 404 y errores). Está desacoplada de `src/server.js`, que abre la BD según `DB_PATH` y llama a `app.listen(PORT)`.
+- **HTTP / API (Express):** `createApp(db)` en `src/app.js` configura middlewares (`express.json({ strict: false })`, estáticos, rutas `/api`, manejo de 404 y errores). Está desacoplada de `src/server.js`, que abre la BD según `DB_PATH` y llama a `app.listen(PORT)`.
 - **Validación y reglas de negocio:** valida entradas, normaliza campos (`email`, `numero_serie`), impide campos gestionados por el servidor y aplica reglas como `estado` inicial y `fecha_resolucion`.
 - **Persistencia (SQLite):** capa de acceso a datos con consultas parametrizadas usando `better-sqlite3` y `PRAGMA foreign_keys = ON` activado al abrir cada conexión.
 
@@ -307,13 +307,16 @@ Códigos de error estandarizados:
 
 | HTTP | `codigo` | Cuándo se devuelve |
 | --- | --- | --- |
-| `400` | `VALIDACION` | Campos obligatorios ausentes, tipos incorrectos, valores fuera de catálogo, `:id` inválido, filtros inválidos, `PATCH` vacío, clave foránea referenciada inexistente en el cuerpo o intento de enviar campos gestionados por el servidor (`fecha_creacion`, `fecha_resolucion`, `fecha`, o `estado` en `POST /api/incidencias`). |
-| `400` | `JSON_INVALIDO` | Cuerpo de petición JSON malformado. |
+| `400` | `VALIDACION` | Campos obligatorios ausentes, tipos incorrectos, valores fuera de catálogo, `:id` inválido, IDs del cuerpo que no sean números enteros positivos (no se admite texto como `"1"`), filtros inválidos, `PATCH` vacío, cuerpo ausente, cuerpo que no es un objeto JSON plano (incluidos arrays, primitivos JSON y `null`), campos desconocidos (incluido `id`), clave foránea referenciada inexistente en el cuerpo o intento de enviar campos gestionados por el servidor (`fecha_creacion`, `fecha_resolucion`, `fecha`, o `estado` en `POST /api/incidencias`). En estos errores, `detalles` es siempre una lista de objetos `{ "campo", "mensaje" }` con **todos** los fallos detectados, no solo el primero. |
+| `400` | `JSON_INVALIDO` | Únicamente cuando el cuerpo de la petición contiene JSON realmente malformado (error de sintaxis JSON). |
 | `404` | `NO_ENCONTRADO` | Recurso inexistente o ruta `/api/*` no encontrada. |
 | `409` | `CONFLICTO` | Violación de `UNIQUE` (`email`, `numero_serie`) o de `ON DELETE RESTRICT` al borrar usuario/equipo con dependencias. |
 | `500` | `ERROR_INTERNO` | Error no controlado del servidor (sin exponer stack traces al cliente). |
 
-> **Nota:** cualquier clave foránea enviada en el cuerpo que no exista devuelve siempre `400` (`VALIDACION`); un recurso principal `:id` inexistente en la ruta devuelve `404` (`NO_ENCONTRADO`).
+> **Notas:**
+> - Cualquier clave foránea enviada en el cuerpo que no exista devuelve siempre `400` (`VALIDACION`); un recurso principal `:id` inexistente en la ruta devuelve `404` (`NO_ENCONTRADO`).
+> - En `PATCH`, el orden de comprobación en todas las entidades es: 1) formato del `:id` (`400 VALIDACION`), 2) existencia del recurso (`404 NO_ENCONTRADO`) y 3) validación del cuerpo y de las claves foráneas juntos (`400 VALIDACION` con **todos** los fallos en `detalles`).
+> - `express.json({ strict: false })` permite que los primitivos JSON (`"texto"`, `123`, `true`, `false`) y `null` lleguen al validador y respondan `400 VALIDACION`, reservando `JSON_INVALIDO` solo para JSON sintácticamente inválido. Los validadores deben soportar un `body` igual a `null`.
 
 ### Usuarios
 
@@ -373,6 +376,10 @@ Códigos de error estandarizados:
 | **Rutas combinadas para `comentarios`** | Listar y crear bajo `/api/incidencias/:id/comentarios` expresa la pertenencia obligatoria a una incidencia; leer, editar y borrar por `/api/comentarios/:id` simplifica las rutas cuando ya se conoce el identificador del comentario. |
 | **Filtros acotados a `estado` y `prioridad`, combinables** | Cubre exactamente el alcance funcional pedido sin añadir complejidad innecesaria ni parámetros ambiguos. |
 | **Formato de error único `{ "error": { "codigo", "mensaje", "detalles" } }`** | Simplifica el cliente HTTP en el frontend y hace predecibles las aserciones en las pruebas automatizadas. |
+| **Campos desconocidos en el cuerpo (incluido `id`) → `400 VALIDACION`** | Evita ignorar silenciosamente errores de escritura o intentos de fijar claves primarias y mantiene estricto el contrato de la API. |
+| **`detalles` como lista de `{ "campo", "mensaje" }` con todos los fallos** | Permite mostrar todos los errores de validación de una sola vez en el cliente y facilita aserciones completas en las pruebas. |
+| **IDs del cuerpo solo como números enteros positivos** | Impide conversiones implícitas ambiguas: valores en texto como `"1"`, `0`, negativos, decimales o booleanos se rechazan con `400 VALIDACION`. |
+| **Primitivos JSON y `null` como cuerpo → `400 VALIDACION` (`strict: false`)** | Con `express.json({ strict: false })` los primitivos y `null` llegan al validador (que debe soportar `body === null`) y devuelven `400 VALIDACION`, dejando `JSON_INVALIDO` exclusivamente para JSON malformado. |
 | **ES Modules (`"type": "module"`)** | Estándar moderno del ecosistema Node.js y alineado con los módulos nativos del navegador en el frontend. |
 | **Frontend sin framework servido por Express desde el mismo puerto** | Evita herramientas de build y problemas de CORS, reduce el tamaño del proyecto y mantiene una arquitectura fácil de mantener y auditar. |
 | **`createApp(db)` separado de `listen()` y `DB_PATH` configurable** | Permite inyectar una base de datos `:memory:` nueva por cada suite de pruebas con `supertest`, garantizando aislamiento total y rapidez sin tocar la BD de desarrollo. |

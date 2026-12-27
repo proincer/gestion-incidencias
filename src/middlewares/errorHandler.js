@@ -78,13 +78,13 @@ export function errorHandler(err, req, res, next) {
     }
 
     if (req.method === 'POST' || req.method === 'PATCH') {
+      const mensaje = 'La referencia indicada no existe.';
       res
         .status(400)
         .json(
-          formatError(
-            'VALIDACION',
-            'La referencia indicada no existe.'
-          )
+          formatError('VALIDACION', mensaje, [
+            { campo: 'cuerpo', mensaje },
+          ])
         );
       return;
     }
@@ -96,7 +96,9 @@ export function errorHandler(err, req, res, next) {
         ? 'No se pudo procesar el cuerpo de la petición.'
         : 'La petición no es válida.';
 
-    res.status(400).json(formatError('VALIDACION', mensaje));
+    res
+      .status(400)
+      .json(formatError('VALIDACION', mensaje, [{ campo: 'cuerpo', mensaje }]));
     return;
   }
 
