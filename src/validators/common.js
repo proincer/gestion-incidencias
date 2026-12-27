@@ -74,6 +74,22 @@ export function validarTextoObligatorio(valor, campo, detalles, { transformar } 
   return transformar ? transformar(limpio) : limpio;
 }
 
+export function validarCatalogo(valor, campo, valoresPermitidos, detalles) {
+  const permitidos = Array.isArray(valoresPermitidos)
+    ? valoresPermitidos
+    : Array.from(valoresPermitidos);
+
+  if (typeof valor !== 'string' || !permitidos.includes(valor)) {
+    detalles.push({
+      campo,
+      mensaje: `El campo "${campo}" debe ser uno de los valores permitidos: ${permitidos.join(', ')}.`,
+    });
+    return undefined;
+  }
+
+  return valor;
+}
+
 export function validarEmail(valor, campo, detalles) {
   const limpio = validarTextoObligatorio(valor, campo, detalles, {
     transformar: (texto) => texto.toLowerCase(),

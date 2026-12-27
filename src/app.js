@@ -1,6 +1,7 @@
 import express from 'express';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { createEquiposRouter } from './routes/equipos.routes.js';
+import { createIncidenciasRouter } from './routes/incidencias.routes.js';
 import { createUsuariosRouter } from './routes/usuarios.routes.js';
 
 export function createApp(db) {
@@ -13,8 +14,9 @@ export function createApp(db) {
 
   app.use('/api/usuarios', createUsuariosRouter(db));
   app.use('/api/equipos', createEquiposRouter(db));
+  app.use('/api/incidencias', createIncidenciasRouter(db));
 
-  // Aquí se montarán las rutas /api/* de incidencias y comentarios (Fases 5-6)
+  // Aquí se montarán las rutas /api/* de comentarios (Fase 6)
   // y los archivos estáticos de public/ (Fase 7).
 
   // 404 JSON solo para /api (y subrutas /api/*), compatible con la sintaxis de Express 5.
