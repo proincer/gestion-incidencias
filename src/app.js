@@ -1,9 +1,15 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { createComentariosRouter } from './routes/comentarios.routes.js';
 import { createEquiposRouter } from './routes/equipos.routes.js';
 import { createIncidenciasRouter } from './routes/incidencias.routes.js';
 import { createUsuariosRouter } from './routes/usuarios.routes.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 
 export function createApp(db) {
   const app = express();
@@ -18,7 +24,7 @@ export function createApp(db) {
   app.use('/api/incidencias', createIncidenciasRouter(db));
   app.use('/api/comentarios', createComentariosRouter(db));
 
-  // Aquí se montarán los archivos estáticos de public/ (Fase 7).
+  app.use(express.static(PUBLIC_DIR));
 
   // 404 JSON solo para /api (y subrutas /api/*), compatible con la sintaxis de Express 5.
   app.use('/api', notFoundHandler);
