@@ -1,4 +1,5 @@
 import {
+  rechazarCamposInmutables,
   validarCatalogo,
   validarIdCuerpo,
   validarTextoObligatorio,
@@ -111,12 +112,7 @@ export function validarActualizacionIncidencia(body) {
   verificarCuerpoPatchNoVacio(body, detalles);
 
   const datos = {};
-  if (Object.hasOwn(body, 'usuario_id')) {
-    detalles.push({
-      campo: 'usuario_id',
-      mensaje: 'El campo "usuario_id" no se puede modificar.',
-    });
-  }
+  rechazarCamposInmutables(body, ['usuario_id'], detalles);
   if (Object.hasOwn(body, 'titulo')) {
     datos.titulo = validarTextoObligatorio(body.titulo, 'titulo', detalles);
   }

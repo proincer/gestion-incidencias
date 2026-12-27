@@ -164,6 +164,17 @@ export function verificarCuerpoPatchNoVacio(body, detalles) {
   return true;
 }
 
+export function rechazarCamposInmutables(body, camposInmutables, detalles) {
+  for (const campo of camposInmutables) {
+    if (Object.hasOwn(body, campo)) {
+      detalles.push({
+        campo,
+        mensaje: `El campo "${campo}" no se puede modificar.`,
+      });
+    }
+  }
+}
+
 export function construirSetUpdate(datos, columnasPermitidas) {
   const asignaciones = [];
   const valores = [];
