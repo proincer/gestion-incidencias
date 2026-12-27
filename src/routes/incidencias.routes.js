@@ -6,6 +6,7 @@ import {
   finalizarValidacion,
   verificarReferenciasExisten,
 } from '../validators/common.js';
+import { validarCreacionComentario } from '../validators/comentarios.validator.js';
 import {
   CAMPOS_INCIDENCIA_UPDATE,
   validarActualizacionIncidencia,
@@ -182,6 +183,69 @@ export function createIncidenciasRouter(db) {
         throw new ApiError(404, 'NO_ENCONTRADO', 'Incidencia no encontrada.');
       }
       res.status(204).end();
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/:id/comentarios', validateId, (req, res, next) => {
+    try {
+      const incidencia = db
+        .prepare('SELECT id FROM incidencias WHERE id = ?')
+        .get(req.params.id);
+      if (!incidencia) {
+        throw new ApiError(404, 'NO_ENCONTRADO', 'Incidencia no encontrada.');
+      }
+
+      const comentarios = db
+        .prepare(
+          'SELECT * FROM comentarios WHERE incidencia_id = ? ORDER BY fecha ASC, id ASC'
+        )
+        .all(req.params.id);
+
+      res.status(200).json(comentarios);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.post('/:id/comentarios', validateId, (req, res, next) => {
+    try {
+      const incidencia = db
+        .prepare('SELECT id FROM incidencias WHERE id = ?')
+        .get(req.params.id);
+      if (!incidencia) {
+        throw new ApiError(404, 'NO_ENCONTRADO', 'Incidencia no encontrada.');
+      }
+
+      const { datos, detalles } = validarCreacionComentario(req.body);
+      if (datos !== null) {
+        verificarReferenciasExisten(
+          db,
+          [
+            {
+              tabla: 'usuarios',
+              id: datos.usuario_id,
+              campo: 'usuario_id',
+              mensaje: 'El usuario autor no existe.',
+            },
+          ],
+          detalles
+        );
+      }
+      finalizarValidacion(detalles, datos);
+
+      const fecha = new Date().toISOString();
+      const { lastInsertRowid } = db
+        .prepare(
+          'INSERT INTO comentarios (texto, fecha, incidencia_id, usuario_id) VALUES (?, ?, ?, ?)'
+        )
+        .run(datos.texto, fecha, req.params.id, datos.usuario_id);
+
+      const creado = db
+        .prepare('SELECT * FROM comentarios WHERE id = ?')
+        .get(lastInsertRowid);
+      res.status(201).json(creado);
     } catch (err) {
       next(err);
     }
