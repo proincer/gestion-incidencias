@@ -36,6 +36,7 @@ La aplicación **no incluye inicio de sesión, sesiones ni control de permisos**
   - `prioridad` (`baja`, `media`, `alta`)
 - Los dos filtros son opcionales y **combinables entre sí** (por ejemplo: `?estado=abierta&prioridad=alta`).
 - Si alguno recibe un valor no permitido, la API responde `400 Bad Request` con el formato de error único.
+- Si se envía un parámetro de filtro desconocido, vacío (o solo con espacios) o repetido, la API responde `400 Bad Request` (`VALIDACION`) con el formato de error único.
 
 ### Reglas de negocio transversales
 
@@ -47,6 +48,7 @@ La aplicación **no incluye inicio de sesión, sesiones ni control de permisos**
   - Se mantiene sin cambios si la incidencia ya estaba `resuelta` y sigue `resuelta`.
   - Vuelve a `NULL` cuando se reabre (pasa de `resuelta` a `abierta` o `en_proceso`).
 - El cliente **no puede enviar** `fecha_creacion`, `fecha_resolucion` ni `fecha` (de comentarios); si se incluyen en la petición, se rechazan con `400`.
+- En `PATCH /api/incidencias/:id`, `usuario_id` (quien reporta) es inmutable: enviarlo se rechaza con `400 VALIDACION`.
 - Un usuario puede reportar una incidencia sobre un equipo asignado a otro usuario o sin asignar.
 - No se implementa `fecha_actualizacion`.
 
@@ -307,7 +309,7 @@ Códigos de error estandarizados:
 
 | HTTP | `codigo` | Cuándo se devuelve |
 | --- | --- | --- |
-| `400` | `VALIDACION` | Campos obligatorios ausentes, tipos incorrectos, valores fuera de catálogo, `:id` inválido, IDs del cuerpo que no sean números enteros positivos (no se admite texto como `"1"`), filtros inválidos, `PATCH` vacío, cuerpo ausente, cuerpo que no es un objeto JSON plano (incluidos arrays, primitivos JSON y `null`), campos desconocidos (incluido `id`), clave foránea referenciada inexistente en el cuerpo o intento de enviar campos gestionados por el servidor (`fecha_creacion`, `fecha_resolucion`, `fecha`, o `estado` en `POST /api/incidencias`). En estos errores, `detalles` es siempre una lista de objetos `{ "campo", "mensaje" }` con **todos** los fallos detectados, no solo el primero. |
+| `400` | `VALIDACION` | Campos obligatorios ausentes, tipos incorrectos, valores fuera de catálogo, `:id` inválido, IDs del cuerpo que no sean números enteros positivos (no se admite texto como `"1"`), filtros inválidos (incluidos parámetros desconocidos, vacíos o repetidos), `PATCH` vacío, cuerpo ausente, cuerpo que no es un objeto JSON plano (incluidos arrays, primitivos JSON y `null`), campos desconocidos (incluido `id`), clave foránea referenciada inexistente en el cuerpo o intento de enviar campos gestionados por el servidor o inmutables (`fecha_creacion`, `fecha_resolucion`, `fecha`, `estado` en `POST /api/incidencias`, o `usuario_id` en `PATCH /api/incidencias/:id`). En estos errores, `detalles` es siempre una lista de objetos `{ "campo", "mensaje" }` con **todos** los fallos detectados, no solo el primero. |
 | `400` | `JSON_INVALIDO` | Únicamente cuando el cuerpo de la petición contiene JSON realmente malformado (error de sintaxis JSON). |
 | `404` | `NO_ENCONTRADO` | Recurso inexistente o ruta `/api/*` no encontrada. |
 | `409` | `CONFLICTO` | Violación de `UNIQUE` (`email`, `numero_serie`) o de `ON DELETE RESTRICT` al borrar usuario/equipo con dependencias. |
@@ -342,10 +344,10 @@ Códigos de error estandarizados:
 
 | Método | Ruta | Descripción | Códigos de estado |
 | --- | --- | --- | --- |
-| `GET` | `/api/incidencias` | Lista incidencias. Admite `?estado=...` y `?prioridad=...`, combinables. | `200`, `400`, `500` |
+| `GET` | `/api/incidencias` | Lista incidencias. Admite `?estado=...` y `?prioridad=...`, combinables. Un parámetro desconocido, vacío o repetido devuelve `400 VALIDACION`. | `200`, `400`, `500` |
 | `GET` | `/api/incidencias/:id` | Obtiene una incidencia por su `id`. | `200`, `400`, `404`, `500` |
 | `POST` | `/api/incidencias` | Crea una incidencia (`titulo`, `descripcion`, `prioridad`, `usuario_id`, `equipo_id` opcional, `asignado_a_id` opcional). Nace siempre `abierta` con `fecha_creacion` del servidor y `fecha_resolucion: null`. | `201`, `400`, `500` |
-| `PATCH` | `/api/incidencias/:id` | Actualiza parcialmente una incidencia. Transiciones libres de `estado`; actualiza o limpia `fecha_resolucion` automáticamente en el servidor. | `200`, `400`, `404`, `500` |
+| `PATCH` | `/api/incidencias/:id` | Actualiza parcialmente una incidencia (`usuario_id` es inmutable: enviarlo devuelve `400 VALIDACION`). Transiciones libres de `estado`; actualiza o limpia `fecha_resolucion` automáticamente en el servidor. | `200`, `400`, `404`, `500` |
 | `DELETE` | `/api/incidencias/:id` | Elimina una incidencia y, en cascada, sus comentarios. | `204`, `400`, `404`, `500` |
 
 ### Comentarios (rutas combinadas)
@@ -375,6 +377,8 @@ Códigos de error estandarizados:
 | **Actualizaciones con `PATCH` en las cuatro entidades** | Refleja mejor las ediciones parciales (por ejemplo, cambiar solo el `estado` de una incidencia o el `texto` de un comentario) sin obligar al cliente a reenviar todo el recurso. |
 | **Rutas combinadas para `comentarios`** | Listar y crear bajo `/api/incidencias/:id/comentarios` expresa la pertenencia obligatoria a una incidencia; leer, editar y borrar por `/api/comentarios/:id` simplifica las rutas cuando ya se conoce el identificador del comentario. |
 | **Filtros acotados a `estado` y `prioridad`, combinables** | Cubre exactamente el alcance funcional pedido sin añadir complejidad innecesaria ni parámetros ambiguos. |
+| **Parámetros de filtro desconocidos, vacíos o repetidos → `400 VALIDACION`** | Evita ignorar silenciosamente errores de escritura o consultas ambiguas (como `?estado=abierta&estado=resuelta` o `?orden=asc`) en `GET /api/incidencias`. |
+| **`usuario_id` inmutable en `PATCH /api/incidencias/:id`** | Quien reportó originalmente una incidencia no debe poder alterarse tras la creación; enviarlo en `PATCH` devuelve `400 VALIDACION`. |
 | **Formato de error único `{ "error": { "codigo", "mensaje", "detalles" } }`** | Simplifica el cliente HTTP en el frontend y hace predecibles las aserciones en las pruebas automatizadas. |
 | **Campos desconocidos en el cuerpo (incluido `id`) → `400 VALIDACION`** | Evita ignorar silenciosamente errores de escritura o intentos de fijar claves primarias y mantiene estricto el contrato de la API. |
 | **`detalles` como lista de `{ "campo", "mensaje" }` con todos los fallos** | Permite mostrar todos los errores de validación de una sola vez en el cliente y facilita aserciones completas en las pruebas. |
@@ -457,7 +461,8 @@ Cada fase es pequeña, entregable y verificable antes de pasar a la siguiente.
 - [ ] `POST /api/incidencias` crea siempre la incidencia con `estado: "abierta"`, `fecha_creacion` en ISO-8601 UTC y `fecha_resolucion: null`, aceptando `equipo_id` y `asignado_a_id` opcionales.
 - [ ] Enviar `fecha_creacion`, `fecha_resolucion`, `fecha` (en comentarios) o `estado` (en `POST /api/incidencias`) devuelve `400` con el formato de error único.
 - [ ] `PATCH /api/incidencias/:id` rellena `fecha_resolucion` al pasar a `resuelta`, la mantiene si ya estaba `resuelta` y sigue `resuelta`, y la vuelve a `null` al pasar de `resuelta` a `abierta` o `en_proceso`.
-- [ ] `GET /api/incidencias` filtra correctamente por `estado`, por `prioridad` y por ambos a la vez, y devuelve `400` ante valores inválidos.
+- [ ] `PATCH /api/incidencias/:id` rechaza `usuario_id` (inmutable) con `400 VALIDACION`.
+- [ ] `GET /api/incidencias` filtra correctamente por `estado`, por `prioridad` y por ambos a la vez, y devuelve `400 VALIDACION` ante valores inválidos o parámetros desconocidos, vacíos o repetidos.
 - [ ] Los comentarios usan rutas anidadas para `GET`/`POST` por incidencia y rutas planas `/api/comentarios/:id` para `GET`/`PATCH`/`DELETE`.
 - [ ] Borrar un **usuario** desasigna sus equipos y sus incidencias en `asignado_a_id`, pero devuelve `409` (sin cambios parciales) si reportó alguna incidencia o escribió algún comentario.
 - [ ] Borrar un **equipo** con incidencias asociadas devuelve `409`; borrar uno sin incidencias devuelve `204`.
